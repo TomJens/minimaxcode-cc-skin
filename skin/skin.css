@@ -1,0 +1,381 @@
+/* ==========================================================================
+   Antigravity skin for MiniMax Code — injected stylesheet
+   Tokens measured from the reference screenshot (100% scaling):
+     canvas + sidebar #1B1B1B · chat panel #101010 (1px #1F1F1F, radius 16px)
+     elevated #2B2B2B · button #2A2A2A · bubble #202020 · composer #212121
+     borders #2A2A2A / #323232 / #1F1F1F
+     text #E9E9E9 · strong #FFFFFF · secondary #9E9E9E · accent #7CC2F0
+     sidebar row 44px (+1px gap) · radius: control 8 · bubble 16 · composer 28
+   Type: chat = sans at the app's own sizes · sidebar = serif · code = mono
+   Kill switch: localStorage['mcode-skin'] = 'off', then reload.
+   ========================================================================== */
+
+/* ---- 1. fonts: sans for chat + chrome, serif for the sidebar, mono for code ---- */
+:root {
+  --mcode-skin-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", ui-sans-serif, system-ui, sans-serif;
+  --mcode-skin-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --mcode-skin-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --mcode-font-family-ui: var(--mcode-skin-sans) !important;
+  --mcode-font-family-code: var(--mcode-skin-mono) !important;
+  --mavis-font-family: var(--mcode-skin-sans) !important;
+  --mavis-heading-font-family: var(--mcode-skin-sans) !important;
+  --mavis-code-font-family: var(--mcode-skin-mono) !important;
+}
+
+/* ---- 2. radii ---- */
+:root {
+  --mavis-radius-control: 8px !important;
+  --mavis-radius-surface: 10px !important;
+  --mavis-radius-composer: 28px !important;
+  --mavis-sidebar-item-height: 44px !important;
+  --radius-panel: 16px !important;
+  --radius_8: 8px !important;
+  --radius_12: 12px !important;
+}
+
+/* ---- 3. dark palette (45 theme variables, Antigravity greys + blue) ---- */
+.dark {
+  --bg_default_primary: #101010 !important;
+  --bg_default_primary_elevated: #1B1B1B !important;
+  --bg_default_secondary: #1B1B1B !important;
+  --bg_default_secondary_elevated: #242424 !important;
+  --bg_default_tertiary: #2B2B2B !important;
+  --bg_default_tertiary_elevated: #333333 !important;
+  --bg_default_scrim: #101010 !important;
+  --bg_grouped_primary: #101010 !important;
+  --bg_grouped_primary_elevated: #1B1B1B !important;
+  --bg_grouped_secondary: #1B1B1B !important;
+  --bg_grouped_secondary_elevated: #242424 !important;
+  --bg_grouped_tertiary: #2B2B2B !important;
+  --bg_grouped_tertiary_elevated: #333333 !important;
+  --bg_interaction_primary_default: #FFFFFF !important;
+  --bg_interaction_primary_hover: #FFFFFFD9 !important;
+  --bg_interaction_primary_press: #FFFFFFB3 !important;
+  --bg_interaction_primary_selected: #FFFFFF !important;
+  --bg_interaction_secondary_default: #FFFFFF0D !important;
+  --bg_interaction_secondary_hover: #FFFFFF17 !important;
+  --bg_interaction_secondary_press: #FFFFFF26 !important;
+  --bg_interaction_secondary_selected: #FFFFFF0D !important;
+  --bg_interaction_tertiary_hover: #FFFFFF0D !important;
+  --bg_interaction_tertiary_press: #FFFFFF17 !important;
+  --bg_interaction_tertiary_selected: #FFFFFF17 !important;
+  --bg_interaction_accent_focus_blue: #7CC2F0 !important;
+  --bg_interaction_accent_focus_highlight: #0F2F4A !important;
+  --border_default: #2A2A2A !important;
+  --border_light: #1F1F1F !important;
+  --border_heavy: #3A3A3A !important;
+  --border_accent: #7CC2F0 !important;
+  --icon_default_primary: #E9E9E9 !important;
+  --icon_default_secondary: #9E9E9E !important;
+  --icon_default_tertiary: #6E6E6E !important;
+  --icon_default_accent: #7CC2F0 !important;
+  --icon_default_inverted: #101010 !important;
+  --icon_interaction_accent_accent: #7CC2F0 !important;
+  --text_default_primary: #E9E9E9 !important;
+  --text_default_secondary: #9E9E9E !important;
+  --text_default_tertiary: #6E6E6E !important;
+  --text_default_accent: #7CC2F0 !important;
+  --text_default_inverted: #101010 !important;
+  --text_label_accent_default: #7CC2F0 !important;
+  --text_label_accent_hover: #9AD3F5 !important;
+  --text_label_accent_inactive: #3F6A8A !important;
+  --text_label_accent_press: #7CC2F0 !important;
+}
+
+/* ---- 4. canvas + sidebar: one flat #1B1B1B, sidebar text in serif ---- */
+/* every ancestor of the chat panel (shell, page surface, main column) and the
+   chat panel's own wrappers up to the framed panel stay on the canvas colour */
+div:has([data-testid="chat-panel-body"]):not(.desktop-window-content-overlay),
+div:has([data-testid="mavis-home-content"]):not([data-testid="chat-panel-body"] *):not(.desktop-window-content-overlay),
+[data-testid="chat-panel-body"],
+[data-testid="chat-panel-viewport"],
+[data-testid="chat-panel-workspace"],
+[data-testid="chat-main-slot"],
+[data-testid="chat-main-slot"] > [data-testid="chat-main-column"],
+[data-testid="chat-workspace-layout"] {
+  background-color: #1B1B1B !important;
+  background-image: none !important;
+}
+
+/* sidebar card: specificity (0,5,1) beats the app's translucent / blurred
+   variants (.m4-home-shell ... .mavis-sidebar-card is (0,4,0)) */
+html:root:root:root:root .mavis-sidebar-card,
+html:root:root:root:root [data-testid="sidebar-base-card"],
+html:root:root:root:root [data-testid="sidebar-content"] {
+  background-color: #1B1B1B !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Windows titlebar strip above the sidebar: same colour as the sidebar below
+   (the app paints it with --bg_default_scrim, one step darker) */
+.windows-titlebar .windows-titlebar-sidebar,
+.windows-titlebar .windows-titlebar-sidebar-expanded,
+.windows-titlebar[data-settings] .windows-titlebar-sidebar-expanded {
+  background-color: #1B1B1B !important;
+  background-image: none !important;
+  border-right: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* sidebar typography: serif everywhere, code stays mono */
+[data-testid="sidebar-base-card"],
+[data-testid="sidebar-base-card"] *:not(code):not(pre):not(kbd):not(samp):not(.font-mono) {
+  font-family: var(--mcode-skin-serif) !important;
+}
+.mcode-skin-more,
+.mcode-skin-more-entry,
+.mcode-skin-drag-hint {
+  font-family: var(--mcode-skin-serif) !important;
+}
+
+.mavis-sidebar-item {
+  height: 44px !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+.mavis-sidebar-item svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+/* optional: drop the promotional update-notes card in the sidebar */
+/* .mavis-sidebar-update-notes { display: none !important; } */
+
+/* ---- 5. chat panel: #101010 rounded frame around messages + composer ---- */
+/* the title bar ([data-testid="chat-topbar-root"]) is a sibling above this
+   element, so it stays outside the frame on the canvas colour */
+[data-testid="chat-workspace-layout"] > [data-testid="chat-main-column"] {
+  background-color: #101010 !important;
+  background-image: none !important;
+  border: 1px solid #1F1F1F !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  margin: 0 10px 10px 0 !important;
+  overflow: hidden !important;
+}
+
+/* ---- 6. assistant prose: app font and sizes, Antigravity colours ---- */
+.matrix-markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: #FFFFFF !important;
+}
+.matrix-markdown :is(strong, b) {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* code stays monospace */
+.matrix-markdown :is(code, pre, kbd, samp),
+.matrix-markdown :is(.codeblock-pre, .codeblock-code, .shiki, .shiki-code, .inline-code) {
+  font-family: var(--mcode-skin-mono) !important;
+}
+.matrix-markdown :is(p, li, td, th, blockquote) > code,
+.matrix-markdown .inline-code {
+  background-color: #2B2B2B !important;
+  color: #7CC2F0 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 1px 6px !important;
+}
+
+/* tables: #2B2B2B header, 1px #2A2A2A grid */
+.matrix-markdown table {
+  border-collapse: collapse !important;
+}
+.matrix-markdown :is(th, td) {
+  border: 1px solid #2A2A2A !important;
+  padding: 18px 16px !important;
+  vertical-align: top !important;
+}
+.matrix-markdown th {
+  background-color: #2B2B2B !important;
+  color: #E9E9E9 !important;
+  font-weight: 600 !important;
+}
+.matrix-markdown td {
+  background-color: transparent !important;
+}
+
+/* ---- 7. user bubble ---- */
+[data-testid="user-message-bubble"] {
+  background-color: #202020 !important;
+  border: 1px solid #333333 !important;
+  border-radius: 16px !important;
+  padding: 9px 20px !important;
+  --user-message-bubble-background: #202020;
+}
+[data-testid="user-message-text"] {
+  color: #E9E9E9 !important;
+}
+
+/* ---- 8. composer ---- */
+.mavis-message-input-card,
+.mavis-message-input-card-en {
+  background-color: #212121 !important;
+  border: 1px solid #323232 !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+  --mavis-composer-shadow: none !important;
+}
+.mavis-chat-input-backing {
+  border-radius: 28px !important;
+  box-shadow: none !important;
+}
+
+/* ---- 9. sidebar "更多 >" fold ---- */
+[data-mcode-fold="1"] {
+  display: none !important;
+}
+.mcode-skin-more-panel {
+  display: none;
+  margin: 0;
+  padding: 0;
+}
+.mcode-skin-more-panel[data-open="true"] {
+  display: block;
+}
+.mcode-skin-more-panel > * + * {
+  margin-top: 0;
+}
+.mcode-skin-more-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  opacity: 0.55;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+.mcode-skin-more[data-open="true"] .mcode-skin-more-chevron {
+  transform: rotate(90deg);
+  opacity: 0.9;
+}
+.mcode-skin-more,
+.mcode-skin-more-entry {
+  cursor: pointer;
+}
+.mcode-skin-more-entry {
+  cursor: grab;
+}
+.mcode-skin-more-entry:active {
+  cursor: grabbing;
+}
+.mcode-skin-dragging {
+  opacity: 0.45 !important;
+}
+.mcode-skin-drop-target {
+  background-color: #2B2B2B !important;
+  outline: 1px dashed #7CC2F0 !important;
+  outline-offset: -1px;
+}
+html[data-mcode-dragging="1"] .mcode-skin-more {
+  outline: 1px dashed rgba(124, 194, 240, 0.45);
+  outline-offset: -1px;
+}
+
+/* ---- 10. "更多" row, panel entries and drag hint (rows are built by skin.js) ---- */
+.mcode-skin-more,
+.mcode-skin-more-entry {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 20px;
+  color: #E9E9E9;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
+}
+.mcode-skin-more:hover,
+.mcode-skin-more-entry:hover {
+  background-color: #FFFFFF0D;
+}
+/* entries under "更多": tighter rows, grey text, to show they belong to it */
+.mcode-skin-more-entry {
+  height: 34px;
+  color: #9E9E9E;
+}
+.mcode-skin-more-entry:hover {
+  color: #E9E9E9;
+}
+.mcode-skin-more > button,
+.mcode-skin-more-entry > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 10px 0 8px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  outline: none;
+  cursor: pointer;
+}
+.mcode-skin-more-entry > button {
+  padding-left: 20px;
+  cursor: grab;
+}
+.mcode-skin-more-entry:active > button {
+  cursor: grabbing;
+}
+.mcode-skin-more > button > svg,
+.mcode-skin-more-entry > button > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #E9E9E9;
+}
+.mcode-skin-more-entry > button > svg {
+  color: #9E9E9E;
+}
+.mcode-skin-more-entry:hover > button > svg {
+  color: #E9E9E9;
+}
+.mcode-skin-more-entry > button > span,
+.mcode-skin-more-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mcode-skin-more-entry > button span.min-w-0.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mcode-skin-more-chevron {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+.mcode-skin-more-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+.mcode-skin-drag-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: #2B2B2B;
+  border: 1px solid #3A3A3A;
+  color: #E9E9E9;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}

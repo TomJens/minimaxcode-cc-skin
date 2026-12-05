@@ -1,0 +1,13 @@
+# 本地生成物：补丁包与原包备份（各约 399 MB，含应用自身代码）
+build/
+
+# 本地分析缓存：解压出的应用代码、CSS 与参考截图
+.work/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+.vscode/
+.idea/
