@@ -1,6 +1,6 @@
 # minimax-code-cc-skin
 
-把 **MiniMax Code 桌面端** 改成 Antigravity 风格的一套皮肤：深色圆角对话面板、侧边栏融进窗口底色、侧边栏衬线字体、导航项折进"更多"并支持拖拽。
+把 **MiniMax Code 桌面端** 改成 **Claude Code + Antigravity 风格** 的一套皮肤：深色圆角对话面板、侧边栏融进窗口底色、侧边栏衬线字体、导航项折进"更多"并支持拖拽。
 
 做法是向应用安装包 `resources/app.asar` 注入一份 CSS 和一份 JS，不改可执行文件，不碰鉴权、网络和更新逻辑。
 
@@ -111,7 +111,7 @@ node tools\skin-selftest.mjs skin\skin.js
 
 - 修改应用安装包属于非官方行为，可能与官方服务条款冲突。是否使用请自行判断，风险自负。
 - 安装会覆盖 `resources\app.asar`。脚本会先备份，请保留 `build\backup` 目录。
-- 配色与排版参数实测自 Antigravity 的参考截图，属于个人审美向的仿制，与 Antigravity 官方无关。
+- 整体风格取向是 Claude Code + Antigravity；配色与排版参数实测自 Antigravity 的参考截图。属于个人审美向的仿制，与 Claude Code、Antigravity 官方均无关联。
 
 ## 许可
 
