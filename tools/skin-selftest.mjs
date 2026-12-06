@@ -214,6 +214,26 @@ function buildSidebar() {
     el('div', { class: 'grid' }, [el('div', { class: 'overflow-hidden' }, [el('div', { class: 'flex flex-col gap-px' }, [botRow])])]),
   ]);
 
+  // 3.1.24: the Bunny row sits inside a thin hover-preload wrapper and carries a
+  // WebGL canvas avatar, a hidden poster <img> beside it and a "Beta" badge
+  const posterSrc = '/_next/static/media/bunny-companion-poster.4fd530e7.png';
+  const bunnyItem = navItem('Bunny');
+  const bunnyBtn = bunnyItem.querySelector('button');
+  bunnyBtn.insertBefore(
+    el('span', { 'aria-hidden': 'true', class: 'relative inline-flex size-[18px]' }, [
+      el('span', { class: 'absolute -left-[3px] -top-[5px] size-6 overflow-hidden' }, [
+        el('span', { class: 'relative block size-full' }, [
+          el('img', { src: posterSrc, alt: '', draggable: 'false', class: 'hidden' }),
+          el('canvas', { class: 'pointer-events-none absolute inset-0 size-full object-contain' }),
+        ]),
+      ]),
+    ]),
+    bunnyBtn.children[1]
+  );
+  bunnyItem.querySelector('span.flex.min-w-0.flex-1').appendChild(el('span', { class: 'rounded px-1 text-[10px]' }, [], 'Beta'));
+  const bunnyWrapper = el('div', {}, [bunnyItem]);
+  fixed.appendChild(bunnyWrapper);
+
   const labels = ['轻应用', '插件・技能', '定时', '资料空间', '网站', '远程'];
   const scroll = el('div', { class: 'space-y-px pb-2', 'data-testid': 'electron-scrollable-navigation' }, [botWrapper]);
   const items = {};
@@ -223,13 +243,18 @@ function buildSidebar() {
     scroll.appendChild(it);
   }
 
+  // a session row that ends up directly inside a nav box must still be left alone
+  const looseRow = navItem('直接放进导航容器的会话');
+  looseRow.querySelector('button').setAttribute('data-shortcut-session-target', 'sess-1');
+  scroll.appendChild(looseRow);
+
   const sessionRow = navItem('某个会话标题');
   const sections = el('div', { 'data-testid': 'sidebar-sections' }, [sessionRow]);
 
   const card = el('div', { 'data-testid': 'sidebar-base-card' }, [fixed, scroll, sections]);
   const body = el('body', {}, [card]);
   const root = el('html', {}, [el('head'), body]);
-  return { root, body, fixed, scroll, newTask, items, botRow, sessionRow, labels };
+  return { root, body, fixed, scroll, newTask, items, botRow, sessionRow, looseRow, bunnyItem, bunnyWrapper, posterSrc, labels };
 }
 
 /* ---------------- environment ---------------- */
@@ -335,16 +360,21 @@ check('more row exists', !!more, 'missing #mcode-skin-more');
 check('panel exists', !!panel, 'missing #mcode-skin-more-panel');
 check('new task stays outside', !folded(sb.newTask), 'new task was folded');
 check('6 entries folded by default', sb.labels.every((l) => folded(sb.items[l])), sb.labels.filter((l) => !folded(sb.items[l])).join(','));
+check('bunny folded by default', folded(sb.bunnyWrapper) && folded(sb.bunnyItem), 'bunny was not folded');
 check('bot row untouched', !folded(sb.botRow) && sb.botRow.getAttribute('draggable') === null, 'bot row was modified');
 check('session row untouched', !folded(sb.sessionRow) && sb.sessionRow.getAttribute('draggable') === null, 'session row was modified');
-check('originals are draggable', sb.labels.every((l) => sb.items[l].getAttribute('draggable') === 'true' && sb.items[l].querySelector('button').getAttribute('draggable') === 'true'), 'draggable not set');
+check('loose session row untouched', !folded(sb.looseRow) && sb.looseRow.getAttribute('draggable') === null, 'loose row was modified');
+check('originals are draggable', sb.labels.every((l) => sb.items[l].getAttribute('draggable') === 'true' && sb.items[l].querySelector('button').getAttribute('draggable') === 'true') && sb.bunnyItem.getAttribute('draggable') === 'true' && sb.bunnyItem.querySelector('button').getAttribute('draggable') === 'true', 'draggable not set');
 check('more row sits in scroll nav', more && more.parentNode === sb.scroll, 'more row not in scroll nav');
 check('more row before first folded entry', more && more.nextSibling === panel && panel && panel.nextSibling === sb.items['轻应用'], 'wrong order');
-check('panel lists 6 entries', panel && panel.children.length === 6, 'panel children=' + (panel ? panel.children.length : 'n/a'));
-check('panel entries keyed', panel && panel.children.map((c) => c.getAttribute('data-mcode-key')).join('|') === '轻应用|插件技能|定时|资料空间|网站|远程', panel ? panel.children.map((c) => c.getAttribute('data-mcode-key')).join('|') : 'n/a');
+check('panel lists 7 entries', panel && panel.children.length === 7, 'panel children=' + (panel ? panel.children.length : 'n/a'));
+check('panel entries keyed', panel && panel.children.map((c) => c.getAttribute('data-mcode-key')).join('|') === 'Bunny|轻应用|插件技能|定时|资料空间|网站|远程', panel ? panel.children.map((c) => c.getAttribute('data-mcode-key')).join('|') : 'n/a');
 check('panel closed initially', panel && panel.getAttribute('data-open') === 'false' && more.getAttribute('data-open') === 'false', 'panel should start closed');
 check('entry clone has one button', panel && panel.children.every((c) => c.querySelectorAll('button').length === 1), 'extra buttons left in clone');
-check('entry clone keeps label', panel && panel.children[0].textContent.indexOf('轻应用') !== -1, 'label lost');
+check('entry clone keeps label', panel && panel.children[0].textContent.indexOf('Bunny') !== -1 && panel.children[1].textContent.indexOf('轻应用') !== -1, 'label lost');
+const bunnyEntry = panel ? panel.children[0] : null;
+check('bunny avatar frozen to poster', bunnyEntry && bunnyEntry.querySelectorAll('canvas').length === 0 && !!bunnyEntry.querySelector('img.mcode-skin-avatar') && bunnyEntry.querySelector('img.mcode-skin-avatar').getAttribute('src') === sb.posterSrc, 'canvas left in clone or poster missing');
+check('bunny badge kept', bunnyEntry && bunnyEntry.textContent.indexOf('Beta') !== -1, 'badge lost');
 
 // open via click on the more button
 fire('click', more.querySelector('button'));
@@ -353,9 +383,15 @@ check('click opens panel', panel.getAttribute('data-open') === 'true' && more.ge
 // click a panel entry -> proxies to the hidden original button
 let proxied = 0;
 sb.items['定时'].querySelector('button').addEventListener('click', () => { proxied += 1; });
-fire('click', panel.children[2].querySelector('span.min-w-0.truncate'));
+fire('click', panel.children[3].querySelector('span.min-w-0.truncate'));
 check('panel entry proxies click to original', proxied === 1, 'proxied=' + proxied);
 check('panel closes after entry click', panel.getAttribute('data-open') === 'false', 'panel stayed open');
+
+// drag the Bunny entry out of 更多
+fire('dragstart', doc.getElementById('mcode-skin-more-panel').children[0].querySelector('button'));
+fire('drop', sb.body);
+check('bunny can be dragged out', !folded(sb.bunnyWrapper) && !folded(sb.bunnyItem), 'bunny still folded');
+check('panel drops to 6 after bunny leaves', doc.getElementById('mcode-skin-more-panel').children.length === 6, 'children=' + doc.getElementById('mcode-skin-more-panel').children.length);
 
 // drag a panel entry out of 更多
 const dragged = doc.getElementById('mcode-skin-more-panel').children[0];
@@ -370,7 +406,7 @@ const panel2 = doc.getElementById('mcode-skin-more-panel');
 check('panel now has 5 entries', panel2.children.length === 5, 'children=' + panel2.children.length);
 check('more row moved to first folded entry', doc.getElementById('mcode-skin-more').nextSibling === panel2 && panel2.nextSibling === sb.items['插件・技能'], 'more row not repositioned');
 check('drag state cleared', doc.documentElement.getAttribute('data-mcode-dragging') === null && !doc.getElementById('mcode-skin-drag-hint'), 'drag state leaked');
-check('state persisted', JSON.parse(storage.get('mcode-skin-fold')).out.join('|') === '轻应用', storage.get('mcode-skin-fold'));
+check('state persisted', JSON.parse(storage.get('mcode-skin-fold')).out.join('|') === 'Bunny|轻应用', storage.get('mcode-skin-fold'));
 
 // drag a visible original into 更多
 fire('dragstart', sb.items['轻应用'].querySelector('button'));
@@ -391,7 +427,7 @@ check('app drop ignored', !appDrop.defaultPrevented, 'app drop was intercepted')
 sb = makeEnv(storage);
 const more3 = doc.getElementById('mcode-skin-more');
 const panel3 = doc.getElementById('mcode-skin-more-panel');
-check('state survives reload', sb.labels.every((l) => folded(sb.items[l])) && !folded(sb.newTask) && panel3.children.length === 6, 'reload state mismatch');
+check('state survives reload', sb.labels.every((l) => folded(sb.items[l])) && !folded(sb.newTask) && !folded(sb.bunnyWrapper) && panel3.children.length === 6, 'reload state mismatch');
 
 // moving the fixed entry in and out
 fire('dragstart', sb.newTask.querySelector('button'));
@@ -401,6 +437,12 @@ check('panel now lists 7', doc.getElementById('mcode-skin-more-panel').children.
 fire('dragstart', doc.getElementById('mcode-skin-more-panel').children[0].querySelector('button'));
 fire('drop', sb.body);
 check('new task can be moved back out', !folded(sb.newTask), 'new task still folded');
+
+// drag Bunny from the sidebar back into 更多
+fire('dragstart', sb.bunnyItem.querySelector('button'));
+fire('drop', doc.getElementById('mcode-skin-more'));
+check('bunny can be dragged back in', folded(sb.bunnyWrapper) && folded(sb.bunnyItem), 'bunny not folded');
+check('panel lists bunny again', doc.getElementById('mcode-skin-more-panel').children.some((c) => c.getAttribute('data-mcode-key') === 'Bunny'), 'bunny entry missing');
 
 const failed = results.filter((r) => !r.ok);
 for (const r of results) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.ok ? '' : '  -> ' + r.detail));

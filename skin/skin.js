@@ -125,27 +125,60 @@
     saveState();
   }
 
-  /* ---- discovery: nav entries are the direct .mavis-sidebar-item children of the two nav boxes ---- */
+  /* ---- discovery: nav entries are the .mavis-sidebar-item rows of the two nav boxes.
+     Since 3.1.24 a row may sit inside a thin wrapper (the Bunny row adds a
+     hover-preload <div>), so walk down single-child wrappers. Containers that hold
+     anything else (bot list, session list) are left alone. ---- */
+  var MAX_WRAP_DEPTH = 3;
+
+  function itemIn(host) {
+    if (hasClass(host, ITEM_CLASS)) return host;
+    var cur = host;
+    for (var depth = 0; depth < MAX_WRAP_DEPTH; depth++) {
+      var kids = cur.children;
+      if (!kids || kids.length !== 1) return null;
+      cur = kids[0];
+      if (hasClass(cur, ITEM_CLASS)) return cur;
+    }
+    return null;
+  }
+
+  function isRowLike(el) {
+    return !!(el.hasAttribute('data-project-header') || el.querySelector('[data-project-header]') || el.querySelector('[data-shortcut-session-target]'));
+  }
+
   function navItems() {
     var out = [];
     [FIXED, SCROLL].forEach(function (sel) {
       var box = pickBox(sel);
       if (!box) return;
+      var seen = 0;
       for (var i = 0; i < box.children.length; i++) {
-        var el = box.children[i];
-        if (isOurs(el) || !hasClass(el, ITEM_CLASS)) continue;
+        var host = box.children[i];
+        if (isOurs(host)) continue;
+        var el = itemIn(host);
+        if (!el) continue;
         var key = keyOf(el);
-        if (!key) continue;
-        out.push({ el: el, key: key, box: box, fixed: sel === FIXED });
+        if (!key || isRowLike(el)) continue;
+        /* only the first entry of the fixed box ("新建任务") stays put by default */
+        out.push({ el: el, host: host, key: key, box: box, fixed: sel === FIXED && seen === 0 });
+        seen++;
       }
     });
     return out;
   }
 
+  function markFold(it, on) {
+    [it.el, it.host].forEach(function (node) {
+      if (!node) return;
+      if (on) node.setAttribute('data-mcode-fold', '1');
+      else if (node.hasAttribute('data-mcode-fold')) node.removeAttribute('data-mcode-fold');
+    });
+  }
+
   function applyFold(items) {
     items.forEach(function (it) {
-      if (isFolded(it)) it.el.setAttribute('data-mcode-fold', '1');
-      else if (it.el.hasAttribute('data-mcode-fold')) it.el.removeAttribute('data-mcode-fold');
+      markFold(it, isFolded(it));
       if (it.el.getAttribute('draggable') !== 'true') it.el.setAttribute('draggable', 'true');
       var btn = primaryButton(it.el);
       if (btn && btn.getAttribute('draggable') !== 'true') btn.setAttribute('draggable', 'true');
@@ -180,6 +213,26 @@
     return row;
   }
 
+  /* a cloned <canvas> comes out blank (the Bunny avatar is a WebGL rig), so swap it
+     for the poster image the app keeps beside it */
+  function freezeCanvas(root) {
+    var all = Array.prototype.slice.call(root.querySelectorAll('img'));
+    Array.prototype.forEach.call(root.querySelectorAll('canvas'), function (cv) {
+      var holder = cv.parentNode;
+      var src = null;
+      var near = holder ? holder.querySelectorAll('img') : [];
+      for (var i = 0; i < near.length && !src; i++) src = near[i].getAttribute('src');
+      for (var j = 0; j < all.length && !src; j++) src = all[j].getAttribute('src');
+      var img = document.createElement('img');
+      if (src) img.setAttribute('src', src);
+      img.setAttribute('alt', '');
+      img.setAttribute('draggable', 'false');
+      img.className = 'mcode-skin-avatar';
+      if (holder) holder.replaceChild(img, cv);
+      else if (cv.parentNode) cv.parentNode.removeChild(cv);
+    });
+  }
+
   function buildEntry(it) {
     var clone = it.el.cloneNode(true);
     stripIdentity(clone);
@@ -191,7 +244,9 @@
     Array.prototype.forEach.call(buttons(clone), function (b) {
       if (b !== primary && b.parentNode) b.parentNode.removeChild(b);
     });
+    freezeCanvas(clone);
     Array.prototype.forEach.call(clone.querySelectorAll('.pointer-events-none'), function (el) {
+      if (el.tagName === 'IMG') return;
       if (el.parentNode) el.parentNode.removeChild(el);
     });
     clone.setAttribute('draggable', 'true');
@@ -253,11 +308,11 @@
     var ref = null;
     for (var i = 0; i < kids.length; i++) {
       if (isFolded(kids[i])) {
-        ref = kids[i].el;
+        ref = kids[i].host;
         break;
       }
     }
-    var anchor = ref || (kids.length ? kids[kids.length - 1].el.nextSibling : null);
+    var anchor = ref || (kids.length ? kids[kids.length - 1].host.nextSibling : null);
     var ordered = more.parentNode === box && more.nextSibling === panel && panel.nextSibling === anchor;
     if (!ordered) {
       box.insertBefore(more, anchor);

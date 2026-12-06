@@ -14,7 +14,7 @@
 | 窗口底色 / 侧边栏 | 统一 `#1B1B1B`，去掉两者之间的色差；Windows 标题栏上覆盖侧边栏的那一条也改成同色 |
 | 对话文字 | 无衬线，保持应用原字号 |
 | 侧边栏文字 | 全部衬线（代码类元素除外） |
-| 侧边栏导航 | 除"新建任务"外默认折进"更多"；可拖拽移入/移出，状态会被记住 |
+| 侧边栏导航 | 除"新建任务"外默认折进"更多"（含 3.1.24 新增的 Bunny）；可拖拽移入/移出，状态会被记住 |
 | 配色 | 45 个主题变量对齐 Antigravity 的灰阶与强调色 `#7CC2F0` |
 
 ## 工作原理
@@ -37,7 +37,7 @@ tools/
   asar.mjs              asar 读写底层
   patch-asar.mjs        生成补丁包
   verify-asar.mjs       逐文件校验补丁包
-  skin-selftest.mjs     在仿真 DOM 上跑 skin.js 的自测（35 项）
+  skin-selftest.mjs     在仿真 DOM 上跑 skin.js 的自测（43 项）
   asar-cli.mjs / asar-extract.mjs / asar-inspect.mjs   查看与解包
   其余                   排查用的小工具（CSS/JS 检索、PNG 取色、CDP 探测等）
 install.ps1             安装：检查 → 备份 → 覆盖 → 哈希校验
@@ -106,6 +106,7 @@ node tools\skin-selftest.mjs skin\skin.js
 - **仅 Windows**：安装脚本写死了路径（可改），标题栏相关样式也是 Windows 专用。
 - **热更新**：应用内热更新渲染层生效时，注入会被绕过。
 - 首页（新建任务）只统一了底色，没有加圆角面板；右侧文件/终端面板在圆角框之外。
+- Bunny 头像是 WebGL canvas，克隆到"更多"里会变空白，所以皮肤改用应用自带的静态 poster 图显示；侧边栏原位置仍是动画。
 
 ## 风险提示
 
