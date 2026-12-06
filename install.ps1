@@ -8,7 +8,7 @@ $exe = Join-Path $appRoot 'MiniMax Code.exe'
 $asar = Join-Path $appRoot 'resources\app.asar'
 $patched = Join-Path $PSScriptRoot 'build\app.asar'
 $backupDir = Join-Path $PSScriptRoot 'build\backup'
-$expectedVersion = '3.1.23.240'
+$expectedVersion = '3.1.24.242'
 
 if (-not (Test-Path -LiteralPath $exe)) { throw "找不到 $exe" }
 if (-not (Test-Path -LiteralPath $asar)) { throw "找不到 $asar" }

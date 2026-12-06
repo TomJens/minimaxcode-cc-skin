@@ -4,7 +4,7 @@
 
 做法是向应用安装包 `resources/app.asar` 注入一份 CSS 和一份 JS，不改可执行文件，不碰鉴权、网络和更新逻辑。
 
-> 适用版本：MiniMax Code **3.1.23.240**（Windows）。其他版本需要重新打包，见下文。
+> 适用版本：MiniMax Code **3.1.24.242**（Windows）。其他版本需要重新打包，见下文。
 
 ## 效果
 
@@ -49,13 +49,13 @@ LICENSE                 MIT 协议
 
 ## 安装
 
-要求：Windows、PowerShell 5.1+、MiniMax Code 3.1.23.240。
+要求：Windows、PowerShell 5.1+、MiniMax Code 3.1.24.242。
 
 1. **完全退出** MiniMax Code。
 2. 打开 `install.ps1`，按你的安装位置改顶部两行：
    ```powershell
    $appRoot = 'D:\MiniMax Code'
-   $expectedVersion = '3.1.23.240'
+   $expectedVersion = '3.1.24.242'
    ```
 3. 运行：
    ```powershell
@@ -88,8 +88,8 @@ LICENSE                 MIT 协议
 重新打包（Node.js 18+，开发时用的是 v24）：
 
 ```powershell
-node tools\patch-asar.mjs  build\backup\app.asar.3.1.23.240.bak build\app.asar skin
-node tools\verify-asar.mjs build\backup\app.asar.3.1.23.240.bak build\app.asar skin
+node tools\patch-asar.mjs  build\backup\app.asar.3.1.24.242.bak build\app.asar skin
+node tools\verify-asar.mjs build\backup\app.asar.3.1.24.242.bak build\app.asar skin
 ```
 
 **必须以未注入的原始包为源**（`build\backup` 里的 `.bak`）。对同一个包重复打包会重复注入。
@@ -102,7 +102,7 @@ node tools\skin-selftest.mjs skin\skin.js
 
 ## 已知限制
 
-- **版本绑定**：补丁基于 3.1.23.240。应用升级后 `out/archon/index.html` 会变，需要重新打包；侧边栏折叠依赖应用的 `data-testid` 与 `.mavis-sidebar-item` 结构，改版后可能失效。
+- **版本绑定**：补丁基于 3.1.24.242。应用升级后 `out/archon/index.html` 会变，需要重新打包；侧边栏折叠依赖应用的 `data-testid` 与 `.mavis-sidebar-item` 结构，改版后可能失效。
 - **仅 Windows**：安装脚本写死了路径（可改），标题栏相关样式也是 Windows 专用。
 - **热更新**：应用内热更新渲染层生效时，注入会被绕过。
 - 首页（新建任务）只统一了底色，没有加圆角面板；右侧文件/终端面板在圆角框之外。

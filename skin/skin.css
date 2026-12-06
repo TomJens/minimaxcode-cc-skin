@@ -159,6 +159,11 @@ html:root:root:root:root [data-testid="sidebar-content"] {
   margin: 0 10px 10px 0 !important;
   overflow: hidden !important;
 }
+/* since 3.1.24 the workspace only keeps its 8px top gap outside bunny mode
+   (mt-2 is dropped there); restore it so the panel never touches the title bar */
+[data-testid="chat-workspace-layout"]:not(.mt-2) > [data-testid="chat-main-column"] {
+  margin-top: 8px !important;
+}
 
 /* ---- 6. assistant prose: app font and sizes, Antigravity colours ---- */
 .matrix-markdown :is(h1, h2, h3, h4, h5, h6) {
